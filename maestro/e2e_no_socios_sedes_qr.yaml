@@ -2,6 +2,7 @@ appId: com.muvinai.carnet2
 name: e2e_no_socios_sedes_qr
 tags:
   - mobile
+  - android
   - no-socios
   - e2e
 ---

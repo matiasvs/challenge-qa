@@ -1,7 +1,11 @@
-# Configuración raíz de Maestro para el flujo E2E Mobile (SportClub No Socios)
+# Configuración raíz de Maestro para flujos E2E Mobile (SportClub No Socios — Android & iOS)
+# Ejecutar por plataforma usando tags:
+#   Android: maestro test --include-tags android .
+#   iOS:     maestro test --include-tags ios .
 flows:
   - "maestro/**"
 executionOrder:
   continueOnFailure: false
   flowsOrder:
     - e2e_no_socios_sedes_qr
+    - e2e_no_socios_sedes_qr_ios

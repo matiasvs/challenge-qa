@@ -13,7 +13,8 @@
 | :--- | :--- |
 | `app/` | Binarios APK oficiales verificados (`com.muvinai.carnet2.apk` + 19 splits de configuración). |
 | `config.yaml` | Configuración raíz de Maestro en el repositorio (`1/1 Flow Passed`). |
-| `maestro/e2e_no_socios_sedes_qr.yaml` | Script E2E automatizado en Maestro para el flujo completo de usuario no socio (**Punto 1.4**). |
+| `maestro/e2e_no_socios_sedes_qr.yaml` | Script E2E automatizado en Maestro para **Android** (`com.muvinai.carnet2`, flujo No Socios — **Punto 1.4**). |
+| `maestro/e2e_no_socios_sedes_qr_ios.yaml` | Script E2E automatizado en Maestro para **iOS** (`com.muvinai.carnet`, App Store `id1583613615` — **Punto 1.4 multiplataforma**). |
 | `mobile-testing/src/sedes-domain/` | Representación simplificada en TypeScript estricto de dominio, reglas de negocio, puertos y adaptadores (**Puntos 1.2 y 1.3**). |
 | `mobile-testing/tests/unit/sedes-rules.unit.test.ts` | Suite de **17 tests unitarios** aislados con **Vitest** y `vi.fn()` (**Punto 1.2**). |
 | `mobile-testing/tests/integration/sedes-flow.integration.test.ts` | Suite de **4 tests de integración** multi-componente con **Vitest** (**Punto 1.3**). |
@@ -255,14 +256,33 @@ Durante la inspección del árbol de vistas nativo (`UIAutomator` / `android lay
 
 ---
 
-### Cómo Ejecutar la Prueba E2E con Maestro
+### Paridad Multiplataforma iOS (`maestro/e2e_no_socios_sedes_qr_ios.yaml`)
+
+A partir de los metadatos oficiales de Apple App Store (`https://apps.apple.com/ar/app/sportclub/id1583613615`, consultados vía Apple iTunes Lookup API dentro de `challengeGuard`), se diseñó la variante iOS en Maestro preservando la paridad exacta del flujo funcional No Socios y resolviendo las diferencias nativas respecto de Android:
+
+| Aspecto | Android (`e2e_no_socios_sedes_qr.yaml`) | iOS (`e2e_no_socios_sedes_qr_ios.yaml`) |
+| :--- | :--- | :--- |
+| **Identificador (`appId`)** | `com.muvinai.carnet2` (APK v2.5.2) | **`com.muvinai.carnet`** (App Store `id1583613615`, v2.5.2, `iOS >= 15.1`) |
+| **Limpieza de sesión** | `clearState: true` | `clearState: true` + **`clearKeychain: true`** (evita persistencia de tokens en Keychain iOS) |
+| **Permisos de ubicación / sistema** | `permissions: { location: deny }` + `com.android.permissioncontroller:id/permission_deny_button` | `permissions: { location: deny, notifications: deny }` + manejo defensivo de `UIAlertController` (`No permitir\|Don't Allow\|Ask App Not to Track`) |
+| **Selectores React Native** | `testID` → `resource-id` (`button-omitir`, `tab-socios`, `ver-mas-168`) | `testID` → `accessibilityIdentifier` (`id:`) + fallback condicional (`runFlow` `when: notVisible`) en botón de filtros sin `accessibilityLabel` |
+| **Teclado virtual sobre BottomSheet** | `hideKeyboard` (emula Back de Android) | Cierre seguro vía tecla de retorno (`Listo\|Done\|Buscar\|Return`) o tap en título estático `"Filtros"`, evitando que `hideKeyboard` en iOS arrastre y cierre el BottomSheet |
+| **Safe Area / Gestos** | `swipe` `50%,82%` → `50%,55%` | `swipe` `50%,78%` → `50%,52%` (evita invadir el Home Indicator de iOS) y cierre de backdrop en `50%,18%` (debajo de Dynamic Island / Status Bar) |
+
+> **Limitación de entorno documentada (Linux host):** La ejecución en vivo del emulador se realizó sobre **Android (`Pixel_4_API_30`, 1/1 PASS)**. La ejecución en vivo de **iOS** requiere un host **macOS con Xcode / CoreSimulator** (o Maestro Cloud / runner macOS en CI), ya que Apple no provee simulador iOS ni descarga de `.ipa` sin cifrado FairPlay en Linux. El flujo iOS quedó estructurado, validado sintácticamente (YAML) y listo para ejecutarse en macOS.
+
+---
+
+### Cómo Ejecutar las Pruebas E2E con Maestro
 
 Desde la raíz del repositorio:
 
 ```bash
-# Ejecutar el flujo específico sobre el emulador activo
+# Android — ejecutar flujo específico o filtrar por tag
 maestro --device emulator-5554 test maestro/e2e_no_socios_sedes_qr.yaml
+maestro --device emulator-5554 test --include-tags android .
 
-# O ejecutar toda la suite declarada en config.yaml directamente a nivel raíz
-maestro --device emulator-5554 test .
+# iOS (en macOS con iOS Simulator o dispositivo iOS con SportClub com.muvinai.carnet instalado)
+maestro test maestro/e2e_no_socios_sedes_qr_ios.yaml
+maestro test --include-tags ios .
 ```

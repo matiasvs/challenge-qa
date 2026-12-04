@@ -1,0 +1,185 @@
+appId: com.muvinai.carnet
+name: e2e_no_socios_sedes_qr_ios
+tags:
+  - mobile
+  - ios
+  - no-socios
+  - e2e
+---
+# ==============================================================================
+# Challenge QA SportClub Tecnología — 1.4 Automatización E2E iOS (Maestro)
+# App Store Oficial: https://apps.apple.com/ar/app/sportclub/id1583613615
+# Metadatos verificados vía Apple iTunes Lookup API:
+#   - trackId: 1583613615 | sellerName: GESTION DE EMPRENDIMIENTOS DEPORTIVOS S.A
+#   - bundleId iOS: com.muvinai.carnet (Android usa com.muvinai.carnet2)
+#   - version: 2.5.2 (React Native multiplataforma) | minimumOsVersion: 15.1
+#
+# Flujo funcional completo (No Socios — paridad funcional con Android):
+#   ONBOARDING_CARRUSEL -> BOTON_OMITIR
+#   -> ACCESO_INICIAL -> BOTON_INGRESO_SIN_REGISTRO
+#   -> HOME_NO_SOCIOS -> TAB_SEDES
+#   -> MODAL_FILTROS_SEDES (CHIP_PLAN_TOTAL + INPUT_BUSCADOR_SEDE + BOTON_APLICAR)
+#   -> LISTADO_SEDES_FILTRADO -> BOTON_VER_MAS_SEDE -> DETALLE_SEDE
+#   -> BOTON_QR -> MODAL_RESTRICCION_SOCIOS -> BOTON_ACEPTAR
+#
+# Requisito de ejecución: macOS + Xcode iOS Simulator (o dispositivo iOS) con
+# SportClub (com.muvinai.carnet) instalado. No ejecutable en host Linux.
+# ==============================================================================
+
+- launchApp:
+    appId: com.muvinai.carnet
+    clearState: true
+    clearKeychain: true
+    permissions:
+      location: deny
+      notifications: deny
+
+# Manejo defensivo de alertas nativas de primer arranque iOS (ATT / Notificaciones)
+- tapOn:
+    text: "No permitir|Don't Allow|Pedir a la app que no rastree|Ask App Not to Track"
+    optional: true
+
+# 1. ONBOARDING_CARRUSEL -> BOTON_OMITIR
+# En React Native para iOS, testID se compila como accessibilityIdentifier (id: en Maestro).
+- extendedWaitUntil:
+    visible:
+      id: "button-omitir"
+    timeout: 20000
+
+- tapOn:
+    id: "button-omitir"
+
+# 2. ACCESO_INICIAL -> BOTON_INGRESO_SIN_REGISTRO
+- extendedWaitUntil:
+    visible:
+      id: "tab-socios"
+    timeout: 10000
+
+- assertVisible: "Quiero asociarme"
+- assertVisible: "Ingreso sin registro"
+
+# Nota QA: En producción v2.5.2 el texto real es "Ingreso sin registro" (sin testID).
+- tapOn: "Ingreso sin registro"
+
+# 3. HOME_NO_SOCIOS -> Validación de superficie pública y barra inferior
+- extendedWaitUntil:
+    visible: "Descubrí tu membresía"
+    timeout: 15000
+
+- assertVisible: "Inicio"
+- assertVisible: "Sedes"
+- assertVisible: "QR"
+- assertVisible: "Beneficios"
+- assertVisible: "Más"
+
+# 4. NAVEGACION_SEDES -> TAB_SEDES y manejo defensivo de permiso CoreLocation en iOS
+- tapOn: "Sedes"
+
+- tapOn:
+    text: "No permitir|Don't Allow"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "Filtros"
+    timeout: 15000
+
+# 5. SEDES_MAPA_Y_LISTADO -> Apertura de MODAL_FILTROS_SEDES
+# Limitación de testabilidad (React Native): el ícono de sliders carece de testID / accessibilityLabel.
+# Estrategia resiliente iOS: intento semántico relativo a "Filtros" con fallback condicional
+# en caso de que XCTest no exponga el label genérico "Button".
+- tapOn:
+    text: "Button"
+    rightOf: "Filtros"
+    optional: true
+
+- runFlow:
+    when:
+      notVisible: "Limpiar filtros"
+    commands:
+      - tapOn:
+          point: "91%,45%"
+
+# 6. MODAL_FILTROS_SEDES -> Selección de Plan "Total" + Búsqueda "Palermo"
+- extendedWaitUntil:
+    visible: "Limpiar filtros"
+    timeout: 10000
+
+- assertVisible: "Flex"
+- assertVisible: "Plus"
+- assertVisible: "Total"
+- assertVisible: "Elite"
+
+- tapOn: "Total"
+- tapOn: "Buscador"
+- inputText: "Palermo"
+
+# Cierre seguro del teclado virtual iOS sobre BottomSheet:
+# En iOS no existe tecla hardware Back y hideKeyboard realiza un swipe central que puede
+# arrastrar/cerrar el BottomSheet; se intenta la tecla de cierre/retorno del teclado iOS
+# y, si "Aplicar" permanece oculto, se toca el título estático "Filtros" para quitar el foco.
+- tapOn:
+    text: "Listo|Done|Buscar|Search|Intro|Return"
+    optional: true
+
+- runFlow:
+    when:
+      notVisible: "Aplicar"
+    commands:
+      - tapOn: "Filtros"
+
+- waitForAnimationToEnd
+
+- extendedWaitUntil:
+    visible: "Aplicar"
+    timeout: 5000
+
+- tapOn: "Aplicar"
+
+# 7. LISTADO_SEDES_FILTRADO -> Selección de sede y validación de DETALLE_SEDE
+- extendedWaitUntil:
+    visible: "Familia SportClub Urban Six Palermo"
+    timeout: 15000
+
+- tapOn:
+    id: "ver-mas-168"
+
+- extendedWaitUntil:
+    visible: ".*mejores instalaciones.*"
+    timeout: 10000
+
+# Desplazamiento vertical dentro del ScrollView del bottom-sheet DETALLE_SEDE
+# respetando Safe Area iOS (por encima del Home Indicator en y > 92% y debajo del header en y < 50%)
+- swipe:
+    start: "50%,78%"
+    end: "50%,52%"
+    duration: 450
+
+- extendedWaitUntil:
+    visible: "Horarios"
+    timeout: 5000
+
+- assertVisible: "Lunes"
+- assertVisible: "Actividades"
+
+# Cierre del bottom-sheet DETALLE_SEDE tocando el área superior del mapa (debajo de Dynamic Island / Status Bar)
+- tapOn:
+    point: "50%,18%"
+
+# 8. BOTON_QR -> Validación del control de acceso para usuarios No Socios
+- extendedWaitUntil:
+    visible: "QR"
+    timeout: 10000
+
+- tapOn: "QR"
+
+- extendedWaitUntil:
+    visible: "Atención"
+    timeout: 10000
+
+- assertVisible: "Para escanear el QR debes ser socio"
+- assertVisible: "¡Muchas gracias!"
+- tapOn: "Aceptar"
+
+# Validación de estado final consistente tras cerrar el modal restrictivo
+- assertNotVisible: "Para escanear el QR debes ser socio"
+- assertVisible: "Familia SportClub Urban Six Palermo"
