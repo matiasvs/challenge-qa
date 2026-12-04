@@ -183,3 +183,4 @@ tags:
 # Validación de estado final consistente tras cerrar el modal restrictivo
 - assertNotVisible: "Para escanear el QR debes ser socio"
 - assertVisible: "Familia SportClub Urban Six Palermo"
+

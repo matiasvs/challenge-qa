@@ -27,7 +27,7 @@ challenge-qa/
 | **1. Mobile SportClub** | Unit (17) + Integration (4) + E2E Android (1) + E2E iOS (1) | TypeScript + Vitest + Maestro `v2.11.0` | **21/21 Vitest PASS · 1/1 Android PASS · iOS Ready (macOS/Xcode)** |
 | **2. Web SportClub** | Unit (18) + Integration (3) + E2E BDD (8 escenarios / 38 pasos) | TypeScript + Vitest + Playwright + Cucumber `.feature` | **21/21 Vitest PASS · 8/8 E2E PASS** |
 | **3. API REST DummyJSON** | Funcional BDD (`@auth-users`, `@products`) + Colección interactiva | TypeScript + Vitest (`@amiceli/vitest-cucumber`) + `APIRequestContext` + Bruno (`19 .bru`) | **12/12 Escenarios · 51/51 Pasos PASS** |
-| **4. Performance QuickPizza** | Smoke (`1 VU · 10 s`) + Load (`0→3→5→0 VUs · 35 s`) | Grafana k6 `v2.4.0` + Vitest BDD + Dashboard HTML | **0,00 % errores · p95 162,71 ms** |
+| **4. Performance QuickPizza** | Smoke (`1 VU · 10 s`) + Load (`0→3→5→0 VUs · 35 s`) | Grafana k6 `v2.4.0` + Vitest BDD + Dashboard HTML | **0,00 % errores · p95 269,1 ms (`@load`)** |
 
 ---
 

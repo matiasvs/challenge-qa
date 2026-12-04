@@ -1,6 +1,6 @@
 # Challenge QA — SportClub Tecnología (1. Testing Mobile)
 
-**Aplicación evaluada:** SportClub Argentina (`com.muvinai.carnet2`) — **Versión 2.5.2** (`versionCode 338`, `targetSdk 36`, React Native + Hermes)  
+**Aplicación evaluada:** SportClub Argentina (`Android: com.muvinai.carnet2` | `iOS: com.muvinai.carnet`, App Store `id1583613615`) — **Versión 2.5.2** (`versionCode 338`, `targetSdk 36`, `iOS >= 15.1`, React Native + Hermes)  
 **Alcance:** Flujo público de usuarios visitantes / no socios (*"Ingresar sin registro"* — en producción rotulado `"Ingreso sin registro"`).  
 **Enfoque:** Caja negra sobre binario oficial firmado por Google Play App Signing V2/V3 (`app/`), auditado previamente en RAM y contenedor aislado.  
 **Dispositivo de prueba:** Android Emulator `Pixel_4_API_30` (1080×2280 px, Android 11 / API 30) + Maestro CLI `v2.11.0`.
@@ -12,7 +12,7 @@
 | Ruta | Propósito |
 | :--- | :--- |
 | `app/` | Binarios APK oficiales verificados (`com.muvinai.carnet2.apk` + 19 splits de configuración). |
-| `config.yaml` | Configuración raíz de Maestro en el repositorio (`1/1 Flow Passed`). |
+| `config.yaml` | Configuración raíz de Maestro en el repositorio con tags multiplataforma (`--include-tags android` / `--include-tags ios`). |
 | `maestro/e2e_no_socios_sedes_qr.yaml` | Script E2E automatizado en Maestro para **Android** (`com.muvinai.carnet2`, flujo No Socios — **Punto 1.4**). |
 | `maestro/e2e_no_socios_sedes_qr_ios.yaml` | Script E2E automatizado en Maestro para **iOS** (`com.muvinai.carnet`, App Store `id1583613615` — **Punto 1.4 multiplataforma**). |
 | `mobile-testing/src/sedes-domain/` | Representación simplificada en TypeScript estricto de dominio, reglas de negocio, puertos y adaptadores (**Puntos 1.2 y 1.3**). |
