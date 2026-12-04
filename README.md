@@ -43,7 +43,10 @@ npm run test:ci               # Pipeline rápido CI: typecheck + test:unit + tes
 challenge-qa/
 ├── package.json             # Dependencias y scripts unificados (único node_modules/)
 ├── package-lock.json        # Lockfile único reproducible
-├── scripts/run.mjs          # Runner multiplataforma (Linux / macOS / Windows)
+├── scripts/                 # Runner multiplataforma (run.mjs) e instalador de binarios (install-app.mjs)
+├── apps/
+│   ├── android/             # Pegar aquí el APK universal o Split APKs de SportClub (ignorado en Git)
+│   └── ios/                 # Pegar aquí el build .app de Xcode Simulator / .ipa (ignorado en Git)
 ├── config.yaml              # Configuración de tags Maestro (android / ios)
 ├── maestro/                 # 1.4 E2E Mobile Android (com.muvinai.carnet2) + iOS (com.muvinai.carnet)
 ├── mobile-testing/          # 1.2 Unit (17) + 1.3 Integration (4) en TypeScript + Vitest
@@ -65,10 +68,37 @@ challenge-qa/
 
 ---
 
+## Binarios Mobile (Android e iOS) para Pruebas E2E con Maestro
+
+Por buenas prácticas y derechos de autor, los binarios compilados propietarios (`.apk`, `.ipa`, `.app`) **no se suben a GitHub** (están excluidos en `.gitignore`). Para ejecutar los flujos E2E de Maestro, colocá los binarios localmente en la carpeta correspondiente o instalá la app oficial desde la tienda en tu emulador/dispositivo:
+
+### Android (`com.muvinai.carnet2`)
+1. **Dónde pegar los binarios:** colocá en `apps/android/` el APK universal (1 archivo `.apk`) **o** el paquete de **Split APKs** oficial de Google Play (`com.muvinai.carnet2.apk` + `config.*.apk`).
+   * *¿Por qué Google Play entrega varios `.apk` (Split APKs)?* Desde la adopción obligatoria de Android App Bundle (`.aab`), Google Play divide la app en un **Base APK** (`com.muvinai.carnet2.apk`) más módulos livianos por arquitectura de CPU (`config.armeabi_v7a.apk`), densidad de pantalla (`config.mdpi.apk`) e idioma (`config.es.apk`, etc.). Todos juntos se instalan como una única app; si el equipo de desarrollo provee un APK universal compilado desde CI/CD, basta con pegar ese único archivo.
+2. **Instalar y ejecutar:**
+   ```bash
+   npm run mobile:install:android   # Detecta automáticamente 1 APK (adb install) o Split APKs (adb install-multiple)
+   npm run test:mobile:android      # Ejecuta maestro/e2e_no_socios_sedes_qr.yaml
+   ```
+   *(Alternativa sin copiar archivos: instalar SportClub directamente desde Google Play Store en el emulador/dispositivo y correr `npm run test:mobile:android`.)*
+
+### iOS (`com.muvinai.carnet` — App Store `id1583613615`)
+1. **Requisito de entorno:** la ejecución en vivo de pruebas E2E iOS con Maestro requiere **macOS con Xcode / iOS Simulator** (o un dispositivo iOS físico conectado), ya que Apple no provee simulador iOS en Linux/Windows y los `.ipa` de App Store están cifrados con FairPlay.
+2. **Dónde pegar el binario en macOS:**
+   * **En Xcode iOS Simulator:** pegá el bundle `.app` compilado para simulador en `apps/ios/` y ejecutá:
+     ```bash
+     npm run mobile:install:ios       # Instala el .app en el iOS Simulator activo vía xcrun simctl
+     npm run test:mobile:ios          # Ejecuta maestro/e2e_no_socios_sedes_qr_ios.yaml
+     ```
+   * **En iPhone físico:** instalá la app oficial desde [App Store (`id1583613615`)](https://apps.apple.com/ar/app/sportclub/id1583613615) (o el `.ipa` firmado vía Xcode Devices) y ejecutá directamente `npm run test:mobile:ios`.
+
+---
+
 ## Comandos Opcionales (Filtros y Reportes Allure)
 
 | Comando | Qué ejecuta |
 | :--- | :--- |
+| `npm run mobile:install:android` / `mobile:install:ios` | Instala el binario pegado en `apps/android/` o `apps/ios/` |
 | `npm run test:mobile:unit` / `npm run test:web:unit` | Ejecuta solo Unit + Integration de Mobile o de Web |
 | `npm run test:web:smoke` | Solo escenarios `@smoke` de la landing pública de SportClub |
 | `npm run test:web:planes` / `:sedes` / `:comercios` / `:navegacion` | Ejecuta por módulo funcional `.feature` individual |

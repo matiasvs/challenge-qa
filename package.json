@@ -10,6 +10,8 @@
     "typecheck": "node scripts/run.mjs --cwd mobile-testing tsc --noEmit && node scripts/run.mjs --cwd web-testing tsc --noEmit && node scripts/run.mjs --cwd api-testing tsc --noEmit && node scripts/run.mjs --cwd performance-testing tsc --noEmit",
     "test:unit": "node scripts/run.mjs --cwd mobile-testing vitest run && node scripts/run.mjs --cwd web-testing vitest run",
     "test:mobile:unit": "node scripts/run.mjs --cwd mobile-testing vitest run",
+    "mobile:install:android": "node scripts/install-app.mjs android",
+    "mobile:install:ios": "node scripts/install-app.mjs ios",
     "test:mobile:android": "maestro test --include-tags android .",
     "test:mobile:ios": "maestro test --include-tags ios .",
     "test:web:unit": "node scripts/run.mjs --cwd web-testing vitest run",

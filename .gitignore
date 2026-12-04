@@ -1,6 +1,14 @@
 # Dependencias
 **/node_modules/
 
+# Binarios Mobile propietarios (colocar localmente en apps/android/ o apps/ios/ — no versionar en Git)
+apps/**/*.apk
+apps/**/*.apks
+apps/**/*.xapk
+apps/**/*.aab
+apps/**/*.ipa
+apps/**/*.app/
+
 # Artefactos generados y reportes pesados (regenerables con npm run test:* / allure:*)
 **/allure-results/
 **/allure-report/

@@ -2,7 +2,7 @@
 
 **Aplicación evaluada:** SportClub Argentina (`Android: com.muvinai.carnet2` | `iOS: com.muvinai.carnet`, App Store `id1583613615`) — **Versión 2.5.2** (`versionCode 338`, `targetSdk 36`, `iOS >= 15.1`, React Native + Hermes)  
 **Alcance:** Flujo público de usuarios visitantes / no socios (*"Ingresar sin registro"* — en producción rotulado `"Ingreso sin registro"`).  
-**Enfoque:** Caja negra sobre binario oficial firmado por Google Play App Signing V2/V3 (`app/`), auditado previamente en RAM y contenedor aislado.  
+**Enfoque:** Caja negra sobre binario oficial firmado por Google Play App Signing V2/V3 (Split APKs colocados localmente en `apps/android/` — excluidos de Git por derechos de autor), auditado previamente en RAM y contenedor aislado.  
 **Dispositivo de prueba:** Android Emulator `Pixel_4_API_30` (1080×2280 px, Android 11 / API 30) + Maestro CLI `v2.11.0`.
 
 ---
@@ -11,7 +11,8 @@
 
 | Ruta | Propósito |
 | :--- | :--- |
-| `app/` | Binarios APK oficiales verificados (`com.muvinai.carnet2.apk` + 19 splits de configuración). |
+| `apps/android/` y `apps/ios/` | Carpetas locales (ignoradas en `.gitignore`) donde pegar el APK universal / Split APKs de Android (`com.muvinai.carnet2`) o el build `.app` de Xcode Simulator / `.ipa` de iOS (`com.muvinai.carnet`). |
+| `scripts/install-app.mjs` | Instalador automático multiplataforma (`npm run mobile:install:android` y `npm run mobile:install:ios`, soportando APK único o Split APKs). |
 | `config.yaml` | Configuración raíz de Maestro en el repositorio con tags multiplataforma (`--include-tags android` / `--include-tags ios`). |
 | `maestro/e2e_no_socios_sedes_qr.yaml` | Script E2E automatizado en Maestro para **Android** (`com.muvinai.carnet2`, flujo No Socios — **Punto 1.4**). |
 | `maestro/e2e_no_socios_sedes_qr_ios.yaml` | Script E2E automatizado en Maestro para **iOS** (`com.muvinai.carnet`, App Store `id1583613615` — **Punto 1.4 multiplataforma**). |
@@ -278,14 +279,16 @@ A partir de los metadatos oficiales de Apple App Store (`https://apps.apple.com/
 
 ### Cómo Ejecutar las Pruebas E2E con Maestro
 
-Desde la raíz del repositorio:
+Los binarios propietarios (`.apk`, `.ipa`, `.app`) **no se suben al repositorio Git** por buenas prácticas y copyright; se colocan localmente en `apps/android/` o `apps/ios/` (o se instala SportClub desde Google Play / App Store).
+
+Desde la raíz del repositorio (tras un único `npm install`):
 
 ```bash
-# Android — vía script unificado o Maestro directo
-npm run test:mobile:android
-maestro --device emulator-5554 test maestro/e2e_no_socios_sedes_qr.yaml
+# Android — pegar 1 APK universal o los Split APKs en apps/android/ (com.muvinai.carnet2)
+npm run mobile:install:android   # Detecta automáticamente adb install o adb install-multiple
+npm run test:mobile:android      # Ejecuta maestro/e2e_no_socios_sedes_qr.yaml
 
-# iOS (en macOS con iOS Simulator o dispositivo iOS con SportClub com.muvinai.carnet instalado)
-npm run test:mobile:ios
-maestro test maestro/e2e_no_socios_sedes_qr_ios.yaml
+# iOS (en macOS con Xcode Simulator — pegar build .app en apps/ios/ para com.muvinai.carnet)
+npm run mobile:install:ios       # Instala el .app en el iOS Simulator activo vía xcrun simctl
+npm run test:mobile:ios          # Ejecuta maestro/e2e_no_socios_sedes_qr_ios.yaml
 ```
