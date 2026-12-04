@@ -1,0 +1,52 @@
+{
+  "name": "challenge-qa-sportclub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suite unificada de automatización QA — Challenge SportClub Tecnología (Mobile, Web, API REST y Performance)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "node scripts/run.mjs --cwd mobile-testing tsc --noEmit && node scripts/run.mjs --cwd web-testing tsc --noEmit && node scripts/run.mjs --cwd api-testing tsc --noEmit && node scripts/run.mjs --cwd performance-testing tsc --noEmit",
+    "test:unit": "node scripts/run.mjs --cwd mobile-testing vitest run && node scripts/run.mjs --cwd web-testing vitest run",
+    "test:mobile:unit": "node scripts/run.mjs --cwd mobile-testing vitest run",
+    "test:mobile:android": "maestro test --include-tags android .",
+    "test:mobile:ios": "maestro test --include-tags ios .",
+    "test:web:unit": "node scripts/run.mjs --cwd web-testing vitest run",
+    "test:web": "node scripts/run.mjs --cwd web-testing cucumber-js",
+    "test:web:smoke": "node scripts/run.mjs --cwd web-testing cucumber-js --tags \"@smoke\"",
+    "test:web:planes": "node scripts/run.mjs --cwd web-testing cucumber-js features/planes/comparador-planes.feature",
+    "test:web:sedes": "node scripts/run.mjs --cwd web-testing cucumber-js features/sedes/directorio-sedes.feature features/sedes/detalle-sede.feature",
+    "test:web:comercios": "node scripts/run.mjs --cwd web-testing cucumber-js features/comercios/adhesion-comercios.feature",
+    "test:web:navegacion": "node scripts/run.mjs --cwd web-testing cucumber-js features/navegacion/ruteo-y-error-404.feature",
+    "test:api": "node scripts/run.mjs --cwd api-testing vitest run",
+    "test:api:auth": "node scripts/run.mjs --cwd api-testing --env VITEST_INCLUDE_TAGS=@auth-users vitest run",
+    "test:api:products": "node scripts/run.mjs --cwd api-testing --env VITEST_INCLUDE_TAGS=@products vitest run",
+    "test:perf": "node scripts/run.mjs --cwd performance-testing vitest run",
+    "test:perf:smoke": "node scripts/run.mjs --cwd performance-testing --env VITEST_INCLUDE_TAGS=@smoke vitest run",
+    "test:perf:load": "node scripts/run.mjs --cwd performance-testing --env VITEST_INCLUDE_TAGS=@load vitest run",
+    "perf:dashboard": "node scripts/run.mjs --cwd performance-testing node k6/generate-dashboard.mjs",
+    "allure:web": "node scripts/run.mjs --cwd web-testing allure generate allure-results --clean --single-file -o allure-report",
+    "allure:api": "node scripts/run.mjs --cwd api-testing allure generate allure-results --clean --single-file -o allure-report",
+    "allure:perf": "node scripts/run.mjs --cwd performance-testing allure generate allure-results --clean --single-file -o allure-report",
+    "test:ci": "node scripts/run.mjs --cwd mobile-testing tsc --noEmit && node scripts/run.mjs --cwd web-testing tsc --noEmit && node scripts/run.mjs --cwd api-testing tsc --noEmit && node scripts/run.mjs --cwd performance-testing tsc --noEmit && node scripts/run.mjs --cwd mobile-testing vitest run && node scripts/run.mjs --cwd web-testing vitest run && node scripts/run.mjs --cwd api-testing vitest run"
+  },
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "^5.0.0",
+    "@cucumber/cucumber": "^11.2.0",
+    "@playwright/test": "^1.51.1",
+    "@types/chai": "^4.3.20",
+    "@types/node": "^22.13.10",
+    "allure-commandline": "^2.32.2",
+    "allure-cucumberjs": "^3.2.0",
+    "allure-js-commons": "^3.2.0",
+    "allure-vitest": "^3.2.0",
+    "chai": "^4.5.0",
+    "dotenv": "^16.4.7",
+    "playwright": "^1.51.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
+
