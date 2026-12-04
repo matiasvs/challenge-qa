@@ -1,0 +1,7 @@
+# Configuración raíz de Maestro para el flujo E2E Mobile (SportClub No Socios)
+flows:
+  - "maestro/**"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - e2e_no_socios_sedes_qr

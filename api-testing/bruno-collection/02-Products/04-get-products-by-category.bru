@@ -1,0 +1,21 @@
+meta {
+  name: 04 - GET Products by Category (smartphones)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/products/category/smartphones
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status 200 OK y todos los productos pertenecen a la categoría smartphones", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.total).to.be.above(0);
+    expect(body.products.every((p) => p.category === "smartphones")).to.equal(true);
+  });
+}
+

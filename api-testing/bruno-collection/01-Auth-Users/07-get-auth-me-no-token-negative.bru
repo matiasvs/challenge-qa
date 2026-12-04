@@ -1,0 +1,25 @@
+meta {
+  name: 07 - GET Auth Me (Negative - No Token)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  req.deleteHeader("Authorization");
+  req.deleteHeader("Cookie");
+  req.deleteHeader("cookie");
+}
+
+tests {
+  test("Rechaza acceso sin token ni cookie con HTTP 401", function () {
+    expect(res.getStatus()).to.equal(401);
+    const body = res.getBody();
+    expect(body.message).to.equal("Access Token is required");
+  });
+}

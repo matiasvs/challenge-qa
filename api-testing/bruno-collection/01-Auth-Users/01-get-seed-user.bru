@@ -1,0 +1,39 @@
+meta {
+  name: 01 - GET Seed User
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/users?limit=1
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 1
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && Array.isArray(body.users) && body.users.length > 0) {
+    const user = body.users[0];
+    bru.setEnvVar("seedUserId", String(user.id));
+    bru.setEnvVar("username", user.username);
+    bru.setEnvVar("password", user.password);
+    bru.setEnvVar("seedEmail", user.email);
+  }
+}
+
+tests {
+  test("Status 200 OK y SLA < 5000ms", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getResponseTime()).to.be.below(5000);
+  });
+
+  test("Retorna al menos 1 usuario válido de prueba", function () {
+    const body = res.getBody();
+    expect(body.users).to.be.an("array").that.is.not.empty;
+    expect(body.users[0]).to.include.keys("id", "username", "password", "email", "firstName", "lastName");
+  });
+}

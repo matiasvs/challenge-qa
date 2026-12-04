@@ -1,0 +1,18 @@
+# Dependencias
+**/node_modules/
+
+# Artefactos generados y reportes pesados (regenerables con npm run test:* / allure:generate)
+**/allure-results/
+**/allure-report/
+**/videos-temp/
+**/*.webm
+web-testing/reports/cucumber-report.html
+.pdf-build-tmp/
+
+# Entorno y sistema operativo
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log
+coverage/

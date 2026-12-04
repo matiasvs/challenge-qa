@@ -1,0 +1,58 @@
+{
+  "title": "QuickPizza — k6 Controlled Performance Testing",
+  "tags": [
+    "k6",
+    "quickpizza",
+    "performance",
+    "qa-challenge"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Duration (p50 / p95 / p99)",
+      "type": "timeseries"
+    },
+    {
+      "id": 2,
+      "title": "Throughput (http_reqs/s)",
+      "type": "stat"
+    },
+    {
+      "id": 3,
+      "title": "HTTP Error Rate (http_req_failed)",
+      "type": "gauge"
+    },
+    {
+      "id": 4,
+      "title": "Endpoint Breakdown (Landing, Quotes, POST /api/pizza)",
+      "type": "bargauge"
+    }
+  ],
+  "generatedAt": "2026-12-04T01:31:20.284Z",
+  "runs": [
+    {
+      "profile": "smoke",
+      "httpReqs": 24,
+      "rps": 2.26,
+      "p50Ms": 163.96,
+      "p95Ms": 225.38,
+      "p99Ms": 280.69,
+      "errorRate": 0,
+      "checksRate": 1,
+      "allThresholdsOk": true
+    },
+    {
+      "profile": "load",
+      "httpReqs": 224,
+      "rps": 6.24,
+      "p50Ms": 164.11,
+      "p95Ms": 269.09,
+      "p99Ms": 395.96,
+      "errorRate": 0,
+      "checksRate": 1,
+      "allThresholdsOk": true
+    }
+  ]
+}

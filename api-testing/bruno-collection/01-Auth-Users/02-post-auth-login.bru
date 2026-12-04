@@ -1,0 +1,49 @@
+meta {
+  name: 02 - POST Auth Login (Valid)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{username}}",
+    "password": "{{password}}",
+    "expiresInMins": 30
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.accessToken && body.refreshToken) {
+    bru.setEnvVar("accessToken", body.accessToken);
+    bru.setEnvVar("refreshToken", body.refreshToken);
+  }
+}
+
+tests {
+  test("Status 200 OK en formato JSON dentro del SLA", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getResponseTime()).to.be.below(5000);
+  });
+
+  test("Emite accessToken y refreshToken sin exponer password", function () {
+    const body = res.getBody();
+    expect(String(body.id)).to.equal(String(bru.getEnvVar("seedUserId")));
+    expect(body.username).to.equal(bru.getEnvVar("username"));
+    expect(body.accessToken).to.be.a("string").and.not.be.empty;
+    expect(body.refreshToken).to.be.a("string").and.not.be.empty;
+    expect(body).to.not.have.property("password");
+  });
+}
+

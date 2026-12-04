@@ -1,0 +1,44 @@
+meta {
+  name: 06 - POST Add Product (Simulated Create)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/products/add
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "SportClub Smart Bottle QA Bruno",
+    "price": 29.99,
+    "category": "sports-accessories",
+    "brand": "SportClub"
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.id) {
+    bru.setEnvVar("createdProductId", String(body.id));
+  }
+}
+
+tests {
+  test("Status 201 Created asignando nuevo ID y reflejando payload", function () {
+    expect(res.getStatus()).to.equal(201);
+    const body = res.getBody();
+    expect(body.id).to.be.above(0);
+    expect(body.title).to.equal("SportClub Smart Bottle QA Bruno");
+    expect(body.price).to.equal(29.99);
+    expect(body.category).to.equal("sports-accessories");
+    expect(body.brand).to.equal("SportClub");
+  });
+}
+

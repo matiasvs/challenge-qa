@@ -1,0 +1,25 @@
+meta {
+  name: 05 - GET Auth Me (Refreshed Token)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{refreshedAccessToken}}
+}
+
+tests {
+  test("El accessToken renovado mantiene acceso válido a /auth/me", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(String(body.id)).to.equal(String(bru.getEnvVar("seedUserId")));
+    expect(body.username).to.equal(bru.getEnvVar("username"));
+  });
+}
+

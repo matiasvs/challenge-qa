@@ -1,0 +1,43 @@
+meta {
+  name: 04 - POST Auth Refresh Token
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}",
+    "expiresInMins": 30
+  }
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && body.accessToken) {
+    bru.setEnvVar("refreshedAccessToken", body.accessToken);
+  }
+}
+
+tests {
+  test("Status 200 OK y SLA < 5000ms", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getResponseTime()).to.be.below(5000);
+  });
+
+  test("Retorna nuevos accessToken y refreshToken válidos", function () {
+    const body = res.getBody();
+    expect(body.accessToken).to.be.a("string").and.not.be.empty;
+    expect(body.refreshToken).to.be.a("string").and.not.be.empty;
+  });
+}
+

@@ -1,0 +1,20 @@
+meta {
+  name: 10 - GET Product Not Found (Negative 404)
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/products/999999
+  body: none
+  auth: none
+}
+
+tests {
+  test("Producto inexistente retorna HTTP 404 con mensaje descriptivo", function () {
+    expect(res.getStatus()).to.equal(404);
+    const body = res.getBody();
+    expect(body.message).to.equal("Product with id '999999' not found");
+  });
+}
+

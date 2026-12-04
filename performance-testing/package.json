@@ -1,0 +1,29 @@
+{
+  "name": "sportclub-performance-testing-quickpizza-k6",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Suite QA Pro Performance QuickPizza con Grafana k6 orquestada desde Gherkin (.feature) en Vitest + Dashboard HTML estilo Grafana + Allure (--single-file)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "// ==================== PERFORMANCE: K6 BDD FEATURES ====================": "",
+    "test:perf": "vitest run",
+    "test:perf:smoke": "VITEST_INCLUDE_TAGS='@smoke' vitest run",
+    "test:perf:load": "VITEST_INCLUDE_TAGS='@load' vitest run",
+    "// ==================== REPORTS: GRAFANA DASHBOARD & ALLURE ====================": "",
+    "perf:dashboard": "node k6/generate-dashboard.mjs",
+    "allure:generate": "allure generate allure-results --clean --single-file -o allure-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "allure-commandline": "^2.32.2",
+    "allure-js-commons": "^3.2.0",
+    "allure-vitest": "^3.2.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
+

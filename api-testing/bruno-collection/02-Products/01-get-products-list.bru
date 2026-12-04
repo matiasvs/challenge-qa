@@ -1,0 +1,37 @@
+meta {
+  name: 01 - GET Products Catalog
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/products
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body && Array.isArray(body.products) && body.products.length > 0) {
+    bru.setEnvVar("firstProductId", String(body.products[0].id));
+    bru.setEnvVar("firstProductTitle", body.products[0].title);
+  }
+}
+
+tests {
+  test("Status 200 OK en formato JSON dentro del SLA", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getResponseTime()).to.be.below(5000);
+  });
+
+  test("Estructura paginada válida y campos obligatorios en productos", function () {
+    const body = res.getBody();
+    expect(body.products).to.be.an("array").that.is.not.empty;
+    expect(body.total).to.be.above(0);
+    expect(body.skip).to.equal(0);
+    expect(body.limit).to.be.above(0);
+    expect(body.products[0]).to.include.keys("id", "title", "price", "category", "stock", "rating");
+  });
+}
+

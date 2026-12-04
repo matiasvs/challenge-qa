@@ -1,0 +1,25 @@
+meta {
+  name: 02 - GET Product Detail by ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/products/{{firstProductId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status 200 OK y coincidencia exacta con el producto del listado", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(String(body.id)).to.equal(String(bru.getEnvVar("firstProductId")));
+    if (bru.getEnvVar("firstProductTitle")) {
+      expect(body.title).to.equal(bru.getEnvVar("firstProductTitle"));
+    }
+    expect(body.price).to.be.above(0);
+    expect(body.category).to.be.a("string").and.not.be.empty;
+  });
+}
+

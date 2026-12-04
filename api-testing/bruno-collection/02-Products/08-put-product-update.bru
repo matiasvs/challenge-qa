@@ -1,0 +1,33 @@
+meta {
+  name: 08 - PUT Update Product ID 1
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{baseUrl}}/products/1
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "title": "Producto Actualizado QA Bruno"
+  }
+}
+
+tests {
+  test("Status 200 OK actualizando título y preservando precio y categoría", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.id).to.equal(1);
+    expect(body.title).to.equal("Producto Actualizado QA Bruno");
+    expect(body.price).to.be.above(0);
+    expect(body.category).to.be.a("string").and.not.be.empty;
+  });
+}
+

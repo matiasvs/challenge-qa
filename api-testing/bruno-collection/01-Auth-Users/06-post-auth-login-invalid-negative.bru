@@ -1,0 +1,33 @@
+meta {
+  name: 06 - POST Auth Login (Negative - Invalid Credentials)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "username": "{{username}}",
+    "password": "password_invalida_qa_challenge"
+  }
+}
+
+tests {
+  test("Rechaza login inválido con HTTP 400 y sin emitir tokens", function () {
+    expect(res.getStatus()).to.equal(400);
+    const body = res.getBody();
+    expect(body.message).to.equal("Invalid credentials");
+    expect(body).to.not.have.property("accessToken");
+    expect(body).to.not.have.property("refreshToken");
+  });
+}
+

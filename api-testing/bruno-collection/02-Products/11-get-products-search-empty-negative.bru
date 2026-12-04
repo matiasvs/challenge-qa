@@ -1,0 +1,25 @@
+meta {
+  name: 11 - GET Products Search Empty (Negative 0 Results)
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/products/search?q=zzz_producto_inexistente_999
+  body: none
+  auth: none
+}
+
+params:query {
+  q: zzz_producto_inexistente_999
+}
+
+tests {
+  test("Búsqueda sin coincidencias retorna HTTP 200 con lista vacía y total 0", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.products).to.deep.equal([]);
+    expect(body.total).to.equal(0);
+  });
+}
+

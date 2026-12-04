@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grafana k6 Performance Dashboard — QuickPizza</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #141a26;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --green: #22c55e;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge.ok { background: rgba(34,197,94,0.16); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
+    .badge.fail { background: rgba(239,68,68,0.16); color: var(--red); border: 1px solid rgba(239,68,68,0.4); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 800; margin-top: 6px; }
+    .kpi-sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    h2 { margin: 0 0 14px; font-size: 16px; color: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { background: #1e293b; border-radius: 6px; height: 12px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    footer { color: var(--muted); font-size: 12px; text-align: right; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Grafana k6 Performance Dashboard — QuickPizza</h1>
+        <div class="subtitle">Target: https://quickpizza.grafana.com · Carga moderada y corta duración · Generado: 2026-12-04T01:31:20.284Z</div>
+      </div>
+      <span class="badge ok">
+        ALL THRESHOLDS PASSED
+      </span>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Perfil Principal (LOAD)</div>
+        <div class="kpi-value" style="color: var(--blue)">224 reqs</div>
+        <div class="kpi-sub">6.24 req/s · 56 iteraciones (Pico 5 VUs (ramping-vus))</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Latencia p95 Global</div>
+        <div class="kpi-value" style="color: var(--green)">269.1 ms</div>
+        <div class="kpi-sub">p50: 164.1 ms · p99: 396.0 ms</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Tasa de Error HTTP</div>
+        <div class="kpi-value" style="color: var(--green)">0.00%</div>
+        <div class="kpi-sub">Objetivo SLO: &lt; 1.00%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Checks Aprobados</div>
+        <div class="kpi-value" style="color: var(--purple)">100.00%</div>
+        <div class="kpi-sub">448 OK · 0 FAIL · 56 pizzas generadas</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>Comparativa de Escenarios Ejecutados (Smoke vs Carga Moderada)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Escenario</th>
+            <th>Modelo / Duración</th>
+            <th>Requests</th>
+            <th>Throughput</th>
+            <th>p50</th>
+            <th>p90</th>
+            <th>p95</th>
+            <th>p99</th>
+            <th>Error %</th>
+            <th>Checks</th>
+            <th>Thresholds</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Smoke Baseline (1 VU · 10s)</strong></td>
+            <td>1 VU constante · 10 s</td>
+            <td>24</td>
+            <td>2.26 req/s</td>
+            <td>164.0 ms</td>
+            <td>220.6 ms</td>
+            <td><strong>225.4 ms</strong></td>
+            <td>280.7 ms</td>
+            <td>0.00%</td>
+            <td>100.00% (48/48)</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td><strong>Carga Moderada (0 → 3 → 5 → 0 VUs · 35s)</strong></td>
+            <td>Pico 5 VUs (ramping-vus) · 35 s</td>
+            <td>224</td>
+            <td>6.24 req/s</td>
+            <td>164.1 ms</td>
+            <td>245.3 ms</td>
+            <td><strong>269.1 ms</strong></td>
+            <td>396.0 ms</td>
+            <td>0.00%</td>
+            <td>100.00% (448/448)</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-grid">
+      <div class="card">
+        <h2>Distribución de Latencia — Smoke Baseline (1 VU · 10s)</h2>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p50 (Mediana)</span><span class="mono">164.0 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.4%;background:#38bdf8"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p95</span><span class="mono">225.4 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:22.5%;background:#22c55e"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p99</span><span class="mono">280.7 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:28.1%;background:#f59e0b"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 01: GET / + /api/config (p95)</span><span class="mono">164.7 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.5%;background:#818cf8"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 02: GET /api/quotes (p95)</span><span class="mono">165.9 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.6%;background:#c084fc"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 03: POST /api/pizza (p95)</span><span class="mono">279.3 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:27.9%;background:#34d399"></div></div>
+        </div>
+      </div><div class="card">
+        <h2>Distribución de Latencia — Carga Moderada (0 → 3 → 5 → 0 VUs · 35s)</h2>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p50 (Mediana)</span><span class="mono">164.1 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.4%;background:#38bdf8"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p95</span><span class="mono">269.1 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:26.9%;background:#22c55e"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Global p99</span><span class="mono">396.0 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:39.6%;background:#f59e0b"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 01: GET / + /api/config (p95)</span><span class="mono">166.0 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.6%;background:#818cf8"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 02: GET /api/quotes (p95)</span><span class="mono">166.1 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:16.6%;background:#c084fc"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header"><span>Grupo 03: POST /api/pizza (p95)</span><span class="mono">387.2 ms</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:38.7%;background:#34d399"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Evaluación de Thresholds / SLOs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Perfil</th>
+            <th>Métrica</th>
+            <th>Regla SLO</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SMOKE</td>
+            <td class="mono">qp_e2e_flow_success_rate</td>
+            <td class="mono">rate==1.0</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">qp_pizza_recommend_ms</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">checks</td>
+            <td class="mono">rate==1.0</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">qp_quotes_ms</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">http_req_failed</td>
+            <td class="mono">rate<0.01</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">qp_landing_config_ms</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">http_req_duration</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>SMOKE</td>
+            <td class="mono">http_req_duration</td>
+            <td class="mono">p(99)<3500</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">qp_pizza_recommend_ms</td>
+            <td class="mono">p(95)<2500</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">http_req_duration</td>
+            <td class="mono">p(95)<2500</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">http_req_duration</td>
+            <td class="mono">p(99)<4000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">http_req_failed</td>
+            <td class="mono">rate<0.01</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">qp_e2e_flow_success_rate</td>
+            <td class="mono">rate>=0.99</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">qp_quotes_ms</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">qp_landing_config_ms</td>
+            <td class="mono">p(95)<2000</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr><tr>
+            <td>LOAD</td>
+            <td class="mono">checks</td>
+            <td class="mono">rate>=0.99</td>
+            <td><span class="badge ok">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>100% autocontenido offline (file://) · Challenge QA SportClub Tecnología · Grafana k6</footer>
+  </div>
+</body>
+</html>

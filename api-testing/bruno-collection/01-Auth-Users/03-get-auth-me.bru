@@ -1,0 +1,31 @@
+meta {
+  name: 03 - GET Auth Me (Bearer Token)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("Status 200 OK en formato JSON dentro del SLA", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.include("application/json");
+    expect(res.getResponseTime()).to.be.below(5000);
+  });
+
+  test("Identidad coincide con el usuario autenticado en login", function () {
+    const body = res.getBody();
+    expect(String(body.id)).to.equal(String(bru.getEnvVar("seedUserId")));
+    expect(body.username).to.equal(bru.getEnvVar("username"));
+    expect(body.email).to.equal(bru.getEnvVar("seedEmail"));
+  });
+}
+

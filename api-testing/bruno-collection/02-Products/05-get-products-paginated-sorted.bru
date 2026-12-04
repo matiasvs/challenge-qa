@@ -1,0 +1,32 @@
+meta {
+  name: 05 - GET Products Paginated & Sorted (price asc)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/products?limit=10&skip=5&sortBy=price&order=asc
+  body: none
+  auth: none
+}
+
+params:query {
+  limit: 10
+  skip: 5
+  sortBy: price
+  order: asc
+}
+
+tests {
+  test("Respeta paginación (limit=10, skip=5) y orden ascendente de precios", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.limit).to.equal(10);
+    expect(body.skip).to.equal(5);
+    expect(body.products).to.have.lengthOf(10);
+    for (let i = 1; i < body.products.length; i++) {
+      expect(body.products[i].price).to.be.at.least(body.products[i - 1].price);
+    }
+  });
+}
+

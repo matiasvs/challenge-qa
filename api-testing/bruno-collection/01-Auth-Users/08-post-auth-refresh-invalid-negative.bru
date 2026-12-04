@@ -1,0 +1,30 @@
+meta {
+  name: 08 - POST Auth Refresh (Negative - Invalid Token)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "refreshToken": "invalid.refresh.token.qa"
+  }
+}
+
+tests {
+  test("Rechaza refreshToken inválido con HTTP 403", function () {
+    expect(res.getStatus()).to.equal(403);
+    const body = res.getBody();
+    expect(body.message).to.equal("Invalid refresh token");
+  });
+}
+

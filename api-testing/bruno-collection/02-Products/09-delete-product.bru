@@ -1,0 +1,22 @@
+meta {
+  name: 09 - DELETE Product ID 1
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/products/1
+  body: none
+  auth: none
+}
+
+tests {
+  test("Status 200 OK con isDeleted=true y deletedOn en formato ISO-8601", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.id).to.equal(1);
+    expect(body.isDeleted).to.equal(true);
+    expect(body.deletedOn).to.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  });
+}
+

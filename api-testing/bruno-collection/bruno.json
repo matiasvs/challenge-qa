@@ -1,0 +1,10 @@
+{
+  "version": "1",
+  "name": "SportClub QA Challenge - DummyJSON API",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
+
