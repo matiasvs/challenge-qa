@@ -68,20 +68,18 @@
 
 ## 4. Ejecución por Tags y Evidencias Generadas
 
-Comandos soportados (ejecutados de forma aislada dentro de `challengeGuard`):
+Desde la raíz del repositorio (tras un único `npm install` que comparte un solo `node_modules/` para todas las suites):
 
 ```bash
 # 1. Ejecutar solo Bloque A (@auth-users)
-challengeGuard run-cmd api-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild VITEST_INCLUDE_TAGS='@auth-users' node ./node_modules/vitest/vitest.mjs run"
+npm run test:api:auth
 
 # 2. Ejecutar solo Bloque B (@products)
-challengeGuard run-cmd api-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild VITEST_INCLUDE_TAGS='@products' node ./node_modules/vitest/vitest.mjs run"
+npm run test:api:products
 
-# 3. Ejecutar suite completa (@auth-users + @products) + generar Allure (--single-file)
-challengeGuard run-cmd api-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild node ./node_modules/vitest/vitest.mjs run && bash ./node_modules/allure-commandline/dist/bin/allure generate allure-results --clean --single-file -o allure-report"
+# 3. Ejecutar suite completa (@auth-users + @products) + compilar Allure (--single-file)
+npm run test:api
+npm run allure:api
 ```
 
 * **Resultado verificado:** `Test Files 2 passed (2)` · `12 escenarios` · **`51/51 pasos Gherkin en verde`** (`0` fallos).

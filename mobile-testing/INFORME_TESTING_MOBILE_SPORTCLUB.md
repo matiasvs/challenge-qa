@@ -193,8 +193,11 @@ Mientras que en **1.2** se probaron funciones puras en aislamiento y se reemplaz
 
 ### Ejecución Verificada (21/21 Tests en Verde con Vitest)
 
+Desde la raíz del repositorio (tras un único `npm install`):
+
 ```bash
-challengeGuard run-cmd mobile-testing --cmd "node ./node_modules/typescript/bin/tsc --noEmit && ESBUILD_BINARY_PATH=/cache/esbuild node ./node_modules/vitest/vitest.mjs run"
+npm run typecheck
+npm run test:mobile:unit
 # Resultado: Test Files 2 passed (2) | Tests 21 passed (21) (17 ejecuciones unitarias + 4 pruebas de integración)
 ```
 
@@ -278,11 +281,11 @@ A partir de los metadatos oficiales de Apple App Store (`https://apps.apple.com/
 Desde la raíz del repositorio:
 
 ```bash
-# Android — ejecutar flujo específico o filtrar por tag
+# Android — vía script unificado o Maestro directo
+npm run test:mobile:android
 maestro --device emulator-5554 test maestro/e2e_no_socios_sedes_qr.yaml
-maestro --device emulator-5554 test --include-tags android .
 
 # iOS (en macOS con iOS Simulator o dispositivo iOS con SportClub com.muvinai.carnet instalado)
+npm run test:mobile:ios
 maestro test maestro/e2e_no_socios_sedes_qr_ios.yaml
-maestro test --include-tags ios .
 ```

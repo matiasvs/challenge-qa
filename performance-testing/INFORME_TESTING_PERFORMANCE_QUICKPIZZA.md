@@ -91,19 +91,20 @@ Se definieron **2 perfiles controlados** ejecutables individualmente por tag des
 | Summaries JSON de k6 | `performance-testing/results/summary-smoke.json` y `summary-load.json` | Salida cruda oficial de `--summary-export` |
 | Reporte Allure (`--single-file`) | `performance-testing/allure-report/index.html` | Reporte offline (`11/11 passed`) con adjuntos JSON y salida de consola de k6 |
 
-### Comandos de Re-Ejecución (Aislados en `challengeGuard`)
+### Comandos de Ejecución (desde la raíz del repositorio)
+
+Tras un único `npm install` en la raíz (y con Grafana k6 disponible en el sistema):
 
 ```bash
 # Ejecutar solo Smoke (@smoke)
-challengeGuard run-cmd performance-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild K6_BIN=/cache/k6/k6 VITEST_INCLUDE_TAGS='@smoke' node ./node_modules/vitest/vitest.mjs run"
+npm run test:perf:smoke
 
 # Ejecutar solo Carga Moderada (@load)
-challengeGuard run-cmd performance-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild K6_BIN=/cache/k6/k6 VITEST_INCLUDE_TAGS='@load' node ./node_modules/vitest/vitest.mjs run"
+npm run test:perf:load
 
-# Ejecutar ambos escenarios + compilar Allure (--single-file)
-challengeGuard run-cmd performance-testing --policy OBSERVE --allow-net-observe \
-  --cmd "ESBUILD_BINARY_PATH=/cache/esbuild K6_BIN=/cache/k6/k6 node ./node_modules/vitest/vitest.mjs run && bash ./node_modules/allure-commandline/dist/bin/allure generate allure-results --clean --single-file -o allure-report"
+# Ejecutar ambos escenarios + regenerar Dashboard Grafana + compilar Allure (--single-file)
+npm run test:perf
+npm run perf:dashboard
+npm run allure:perf
 ```
 

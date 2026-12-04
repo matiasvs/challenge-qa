@@ -183,8 +183,11 @@ Sobre la misma sección `"ELEGÍ TU PLAN"`, las pruebas de integración validan 
 
 ### Ejecución Verificada (21/21 Tests en Verde con Vitest)
 
+Desde la raíz del repositorio (tras un único `npm install`):
+
 ```bash
-challengeGuard run-cmd web-testing --cmd "node ./node_modules/typescript/bin/tsc --noEmit && ESBUILD_BINARY_PATH=/cache/esbuild node ./node_modules/vitest/vitest.mjs run"
+npm run typecheck
+npm run test:web:unit
 # Resultado: Test Files 2 passed (2) | Tests 21 passed (21) (18 ejecuciones unitarias + 3 pruebas de integración)
 ```
 
@@ -220,6 +223,14 @@ challengeGuard run-cmd web-testing --cmd "node ./node_modules/typescript/bin/tsc
   4. **Ficha de sede y `/comercios/` solo lectura:** `H1` `SPORTCLUB HÍPICO ALEMÁN`, categoría `Total`, dirección `Av Cnel Manuel Dorrego 4045`, secciones `Servicios`, `Actividades`, `Información del Club`, `iframe[title="map sede"]`, e inspección del formulario `#form` en `/comercios/` sin disparar `submit`.
 
 ### Ejecución Verificada y Artefactos Generados (8/8 Escenarios · 38/38 Pasos en Verde)
+
+Desde la raíz del repositorio (tras un único `npm install && npx playwright install chromium`):
+
+```bash
+npm run test:web          # Regresión completa (5 .feature / 8 escenarios / 38 pasos)
+npm run test:web:smoke    # Solo escenarios @smoke
+npm run allure:web        # Compila web-testing/allure-report/index.html (--single-file)
+```
 
 * **Reporte Allure (`--single-file`, 100 % offline por `file://`):** `web-testing/allure-report/index.html` *(8/8 passed, con adjuntos JSON HTTP y los 8 videos `.webm` embebidos)*.
 * **Reporte HTML nativo Cucumber:** `web-testing/reports/cucumber-report.html`.

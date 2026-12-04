@@ -1,7 +1,7 @@
 # Dependencias
 **/node_modules/
 
-# Artefactos generados y reportes pesados (regenerables con npm run test:* / allure:generate)
+# Artefactos generados y reportes pesados (regenerables con npm run test:* / allure:*)
 **/allure-results/
 **/allure-report/
 **/videos-temp/
